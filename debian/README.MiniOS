@@ -1,0 +1,40 @@
+# Picom Flux
+
+Upstream Picom v12.5 (a456d438d0a681365d90a8adbf0941cede41aaa9)
+and Debian picom 12.5-1 packaging. The package is picom-flux and provides,
+conflicts with and replaces the picom and compton package names. The binaries
+retain their original names and upstream Compton symlinks.
+
+The two XRender patches are from Tomas M's linux-live repository:
+a7f7681294e51b867be2ccc4764971da6abfbcf2 (top corners) and
+91e4f791e5b1a1ca36783e58295c341e0839974c (window outline).
+Both visual options default to off, as in the original patches. No Docklike,
+Fluxbox preview or desktop-session changes are required by this package.
+
+One Bionic-built set targets amd64 and i386. Use native Meson 0.45, GCC 7,
+debhelper 11 and distribution XCB/Pixman/Epoxy/PCRE2/libev/DBus packages.
+GLX, EGL, XRender, documentation and the upstream unit tests remain enabled.
+For old Epoxy, optional GL entry points are resolved from the runtime driver.
+EGL still requires the upstream EGL/GL extensions; GLX and XRender are not
+removed when EGL is unsupported.
+
+Bionic libconfig 1.5 lacks the include callback and allow-overrides features.
+The upstream wrap pins f9404f60a435aa06321f4ccd8357364dcb216d46 (1.7.4
+development source). Its complete, unmodified archive is the separate
+orig-libconfig component. Compile just the C library privately, statically,
+with hidden symbols. Do not replace the system libconfig or fetch code during
+the Debian build. The complete source set permits rebuilding and relinking
+with a modified LGPL library. The original LGPL license is installed.
+
+To prepare the source outside this checkout:
+    debian/prepare-source /absolute/path/picom-flux-12.5
+    cd /absolute/path
+    dpkg-source -b picom-flux-12.5
+
+Compton --sw-opti is accepted as a deprecated no-op so the existing Flux
+command can start the replacement. Upstream -z is already a deprecated
+no-op. This does not promise compatibility with every historical Compton
+option or configuration. There is no global XDG-autostart entry; the
+desktop session owns startup. The package does not change MiniOS's startup,
+panel, wallpaper configuration or package lists. Enable the new XRender
+visual options in the session configuration when integrating Picom.

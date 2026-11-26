@@ -1,0 +1,3 @@
+usr/bin/picom usr/bin/picom-inspect
+usr/share/man/man1/picom.1 usr/share/man/man1/compton.1
+usr/share/man/man1/picom-trans.1 usr/share/man/man1/compton-trans.1

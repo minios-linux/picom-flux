@@ -1,0 +1,7 @@
+picom-top-corners.diff
+picom-window-outline.diff
+bionic-build.patch
+bionic-gcc7.patch
+bionic-c11.patch
+bionic-epoxy.patch
+compton-legacy-option.patch

@@ -1,0 +1,18 @@
+Description: Accept the retired Compton software optimization switch
+ The existing Flux startup invokes compton --sw-opti. Picom no longer
+ implements this switch; issue a deprecation warning instead of rejecting
+ the entire invocation, just as for the retired refresh-rate option.
+Author: crims0n <crims0n@minios.dev>
+Forwarded: no
+
+--- a/src/options.c
++++ b/src/options.c
+@@ -527,7 +527,7 @@
+ 	     "supported by --legacy-backends."},
+ 
+     // Deprecated options
+-    [274] = {"sw-opti"            , ERROR_DEPRECATED(no_argument)},
++    [274] = {"sw-opti"            , WARN_DEPRECATED(IGNORE(no_argument))},
+     [275] = {"vsync-aggressive"   , ERROR_DEPRECATED(no_argument)},
+     [277] = {"respect-prop-shadow", ERROR_DEPRECATED(no_argument)},
+     [303] = {"glx-use-gpushader4" , ERROR_DEPRECATED(no_argument)},

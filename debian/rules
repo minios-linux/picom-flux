@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+# Set binary version
+include /usr/share/dpkg/pkg-info.mk
+export COMPTON_VERSION = $(DEB_VERSION_UPSTREAM)
+
+# Stop ninja from using 'ccache' as the compiler
+export CC = /usr/bin/cc
+
+%:
+	dh $@
+
+ifneq (,$(filter armel m68k powerpc sh4,${DEB_HOST_ARCH}))
+# https://gcc.gnu.org/bugzilla/show_bug.cgi?id=81358
+# these platforms requires explicit link with -libatomic
+export DEB_LDFLAGS_MAINT_APPEND += -latomic
+endif
+
+override_dh_auto_configure:
+	dh_auto_configure -- -Dwith_docs=true -Dcompton=true -Dunittest=true -Dopengl=true -Ddbus=true
+
+override_dh_auto_install:
+	dh_auto_install
+	# Flux and other X11 sessions explicitly start their compositor.
+	# Avoid an additional automatic compositor in every XDG desktop.
+	rm -f debian/picom-flux/etc/xdg/autostart/picom.desktop
+
+override_dh_auto_test:
+	dh_auto_test
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cat obj-*/meson-logs/testlog.txt
+endif

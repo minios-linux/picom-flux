@@ -1,0 +1,112 @@
+Description: Resolve optional newer GLX and EGL extension functions at runtime
+ Keep both OpenGL backends and the existing runtime extension checks when
+ compiling with libepoxy 1.4.3, which does not declare these entry points.
+Author: crims0n <crims0n@minios.dev>
+Forwarded: no
+
+--- a/src/backend/gl/glx.h
++++ b/src/backend/gl/glx.h
+@@ -36,4 +36,17 @@
+ 
+ extern struct glxext_info glxext;
+ 
++/* Old libepoxy does not expose GLX_MESA_swap_control's entry point.
++ * Resolve it through GLX when the extension is advertised. */
++static inline bool glx_mesa_swap_interval(unsigned interval) {
++#ifdef glXSwapIntervalMESA
++    return glXSwapIntervalMESA(interval) == 0;
++#else
++    typedef int (*swap_interval_fn)(unsigned);
++    swap_interval_fn swap_interval =
++        (swap_interval_fn)glXGetProcAddress((const GLubyte *)"glXSwapIntervalMESA");
++    return swap_interval && swap_interval(interval) == 0;
++#endif
++}
++
+ void glxext_init(Display *, int screen);
+--- a/src/backend/gl/glx.c
++++ b/src/backend/gl/glx.c
+@@ -204,7 +204,7 @@
+ static bool glx_set_swap_interval(int interval, Display *dpy, GLXDrawable drawable) {
+ 	bool vsync_enabled = false;
+ 	if (glxext.has_GLX_MESA_swap_control) {
+-		vsync_enabled = (glXSwapIntervalMESA((uint)interval) == 0);
++		vsync_enabled = glx_mesa_swap_interval((uint)interval);
+ 	}
+ 	if (!vsync_enabled && glxext.has_GLX_SGI_swap_control) {
+ 		vsync_enabled = (glXSwapIntervalSGI(interval) == 0);
+--- a/src/vsync.c
++++ b/src/vsync.c
+@@ -93,8 +93,8 @@
+ }
+ 
+ static inline bool vsync_opengl_swc_swap_interval(session_t *ps, int interval) {
+-	if (glxext.has_GLX_MESA_swap_control) {
+-		return glXSwapIntervalMESA((uint)interval) == 0;
++	if (glxext.has_GLX_MESA_swap_control && glx_mesa_swap_interval((uint)interval)) {
++		return true;
+ 	}
+ 	if (glxext.has_GLX_SGI_swap_control) {
+ 		return glXSwapIntervalSGI(interval) == 0;
+--- a/src/backend/gl/egl.c
++++ b/src/backend/gl/egl.c
+@@ -22,11 +22,17 @@
+ #include "egl.h"
+ #include "gl_common.h"
+ 
++/* These extension entry points are not in Bionic's libepoxy headers.
++ * They are optional at runtime and must be resolved from the driver. */
++typedef void (*image_storage_fn)(GLenum, GLeglImageOES, const GLint *);
++typedef const char *(*display_driver_name_fn)(EGLDisplay);
++
+ struct egl_data {
+ 	struct gl_data gl;
+ 	EGLDisplay display;
+ 	EGLSurface target_win;
+ 	EGLContext ctx;
++	image_storage_fn image_storage;
+ };
+ 
+ const char *eglGetErrorString(EGLint error) {
+@@ -205,7 +211,8 @@
+ 		log_error("Failed to setup OpenGL");
+ 		goto end;
+ 	}
+-	if (!gd->gl.has_egl_image_storage) {
++	gd->image_storage = (image_storage_fn)eglGetProcAddress("glEGLImageTargetTexStorageEXT");
++	if (!gd->gl.has_egl_image_storage || !gd->image_storage) {
+ 		log_error("GL_EXT_EGL_image_storage extension not available.");
+ 		goto end;
+ 	}
+@@ -274,7 +281,7 @@
+ 	inner->user_data = eglpixmap;
+ 	inner->texture = gl_new_texture();
+ 	glBindTexture(GL_TEXTURE_2D, inner->texture);
+-	glEGLImageTargetTexStorageEXT(GL_TEXTURE_2D, *eglpixmap, NULL);
++	gd->image_storage(GL_TEXTURE_2D, *eglpixmap, NULL);
+ 	glBindTexture(GL_TEXTURE_2D, 0);
+ 
+ 	gl_check_err();
+@@ -313,7 +320,11 @@
+ 	printf("* Driver vendors:\n");
+ 	printf(" * EGL: %s\n", egl_vendor);
+ 	if (eglext.has_EGL_MESA_query_driver) {
+-		printf(" * EGL driver: %s\n", eglGetDisplayDriverName(gd->display));
++		display_driver_name_fn driver_name =
++            (display_driver_name_fn)eglGetProcAddress("eglGetDisplayDriverName");
++        const char *name = driver_name ? driver_name(gd->display) : NULL;
++        if (name)
++            printf(" * EGL driver: %s\n", name);
+ 	}
+ 	printf(" * GL: %s\n", glGetString(GL_VENDOR));
+ 
+@@ -400,9 +411,7 @@
+ 	check_ext(EGL_EXT_buffer_age);
+ 	check_ext(EGL_EXT_create_context_robustness);
+ 	check_ext(EGL_KHR_image_pixmap);
+-#ifdef EGL_MESA_query_driver
+ 	check_ext(EGL_MESA_query_driver);
+-#endif
+ #undef check_ext
+ }
+ 

@@ -1,0 +1,335 @@
+Description: Use C11-compatible function definitions and mutable local variables
+ GCC 7 does not allow unnamed parameters in definitions or const objects as
+ static initializer expressions. Its __auto_type also preserves top-level
+ const in some cases. Name unused parameters and make mutable locals explicit.
+Author: crims0n <crims0n@minios.dev>
+Forwarded: no
+
+--- a/src/options.c
++++ b/src/options.c
+@@ -62,14 +62,14 @@
+ 	const char *argv0;
+ };
+ 
+-static bool set_flag(const struct picom_option * /*opt*/, const struct picom_arg *arg,
+-                     const char * /*arg_str*/, void *output) {
++static bool set_flag(const struct picom_option *unused_opt attr_unused, const struct picom_arg *arg,
++                     const char *unused_arg_str attr_unused, void *output) {
+ 	*(bool *)(output + arg->offset) = true;
+ 	return true;
+ }
+ 
+ static bool set_rule_flag(const struct picom_option *arg_opt, const struct picom_arg *arg,
+-                          const char * /*arg_str*/, void *output) {
++                          const char *unused_arg_str attr_unused, void *output) {
+ 	auto opt = (struct options *)output;
+ 	if (!list_is_empty(&opt->rules)) {
+ 		log_warn_both_style_of_rules(arg_opt->long_name);
+@@ -79,8 +79,8 @@
+ 	*(bool *)(output + arg->offset) = true;
+ 	return true;
+ }
+-static bool unset_flag(const struct picom_option * /*opt*/, const struct picom_arg *arg,
+-                       const char * /*arg_str*/, void *output) {
++static bool unset_flag(const struct picom_option *unused_opt attr_unused, const struct picom_arg *arg,
++                       const char *unused_arg_str attr_unused, void *output) {
+ 	*(bool *)(output + arg->offset) = false;
+ 	return true;
+ }
+@@ -136,7 +136,7 @@
+ 	return true;
+ }
+ 
+-static bool store_string(const struct picom_option * /*opt*/, const struct picom_arg *arg,
++static bool store_string(const struct picom_option *unused_opt attr_unused, const struct picom_arg *arg,
+                          const char *arg_str, void *output) {
+ 	char **dst = (char **)(output + arg->offset);
+ 	free(*dst);
+@@ -161,20 +161,20 @@
+ 	                            parser->free_value, parser->user_data);
+ }
+ 
+-static bool store_fixed_enum(const struct picom_option * /*opt*/, const struct picom_arg *arg,
+-                             const char * /*arg_str*/, void *output) {
++static bool store_fixed_enum(const struct picom_option *unused_opt attr_unused, const struct picom_arg *arg,
++                             const char *unused_arg_str attr_unused, void *output) {
+ 	const int *value = (const int *)arg->user_data;
+ 	*(int *)(output + arg->offset) = *value;
+ 	return true;
+ }
+ 
+-static bool noop(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
+-                 const char * /*arg_str*/, void * /*output*/) {
+-	return true;
+-}
+-
+-static bool reject(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
+-                   const char * /*arg_str*/, void * /*output*/) {
++static bool noop(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
++                 const char *unused_arg_str attr_unused, void *unused_output attr_unused) {
++	return true;
++}
++
++static bool reject(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
++                   const char *unused_arg_str attr_unused, void *unused_output attr_unused) {
+ 	return false;
+ }
+ 
+@@ -296,7 +296,7 @@
+ #define ERROR_DEPRECATED(has_arg) SAY_DEPRECATED(true, "", REJECT(has_arg))
+ 
+ static bool
+-store_shadow_color(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
++store_shadow_color(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
+                    const char *arg_str, void *output) {
+ 	struct options *opt = (struct options *)output;
+ 	struct color rgb;
+@@ -308,7 +308,7 @@
+ }
+ 
+ static bool
+-handle_menu_opacity(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
++handle_menu_opacity(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
+                     const char *arg_str, void *output) {
+ 	struct options *opt = (struct options *)output;
+ 	const char *endptr = NULL;
+@@ -324,7 +324,7 @@
+ }
+ 
+ static bool
+-store_blur_kern(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
++store_blur_kern(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
+                 const char *arg_str, void *output) {
+ 	struct options *opt = (struct options *)output;
+ 	opt->blur_kerns = parse_blur_kern_lst(arg_str, &opt->blur_kernel_count);
+@@ -332,7 +332,7 @@
+ }
+ 
+ static bool
+-store_benchmark_wid(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
++store_benchmark_wid(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
+                     const char *arg_str, void *output) {
+ 	struct options *opt = (struct options *)output;
+ 	const char *endptr = NULL;
+@@ -344,7 +344,7 @@
+ 	return true;
+ }
+ 
+-static bool store_backend(const struct picom_option * /*opt*/, const struct picom_arg * /*arg*/,
++static bool store_backend(const struct picom_option *unused_opt attr_unused, const struct picom_arg *unused_arg attr_unused,
+                           const char *arg_str, void *output) {
+ 	struct options *opt = (struct options *)output;
+ 	opt->legacy_backend = parse_backend(arg_str);
+--- a/src/event.c
++++ b/src/event.c
+@@ -200,7 +200,7 @@
+ /// Does not change anything if we fail to get the attribute or the window
+ /// returned could not be found.
+ static void
+-update_ewmh_active_win(struct x_connection * /*c*/, struct x_async_request_base *req_base,
++update_ewmh_active_win(struct x_connection *unused_c attr_unused, struct x_async_request_base *req_base,
+                        const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto ps = ((struct ev_ewmh_active_win_request *)req_base)->ps;
+ 	free(req_base);
+@@ -247,7 +247,7 @@
+  * @param ps current session
+  * @return struct _win of currently focused window, NULL if not found
+  */
+-static void recheck_focus(struct x_connection * /*c*/, struct x_async_request_base *req_base,
++static void recheck_focus(struct x_connection *unused_c attr_unused, struct x_async_request_base *req_base,
+                           const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto ps = ((struct ev_ewmh_active_win_request *)req_base)->ps;
+ 	free(req_base);
+--- a/src/x.c
++++ b/src/x.c
+@@ -208,7 +208,7 @@
+ 	int line;
+ };
+ 
+-static void x_generic_async_callback(struct x_connection * /*c*/,
++static void x_generic_async_callback(struct x_connection *unused_c attr_unused,
+                                      struct x_async_request_base *req_base,
+                                      const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto req = (struct x_generic_async_request *)req_base;
+@@ -986,7 +986,7 @@
+ 	struct x_monitors *monitors;
+ };
+ 
+-static void x_handle_update_monitors_reply(struct x_connection * /*c*/,
++static void x_handle_update_monitors_reply(struct x_connection *unused_c attr_unused,
+                                            struct x_async_request_base *req_base,
+                                            const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto m = ((struct x_update_monitors_request *)req_base)->monitors;
+--- a/src/picom.c
++++ b/src/picom.c
+@@ -1504,7 +1504,7 @@
+ 	wm_treeid id;
+ };
+ 
+-static void handle_new_window_attributes_reply(struct x_connection * /*c*/,
++static void handle_new_window_attributes_reply(struct x_connection *unused_c attr_unused,
+                                                struct x_async_request_base *req_base,
+                                                const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto req = (struct new_window_attributes_request *)req_base;
+--- a/src/backend/dummy/dummy.c
++++ b/src/backend/dummy/dummy.c
+@@ -211,7 +211,7 @@
+ #define PICOM_BACKEND_DUMMY_MAJOR (0UL)
+ #define PICOM_BACKEND_DUMMY_MINOR (1UL)
+ 
+-static void dummy_version(struct backend_base * /*base*/, uint64_t *major, uint64_t *minor) {
++static void dummy_version(struct backend_base *unused_base attr_unused, uint64_t *major, uint64_t *minor) {
+ 	*major = PICOM_BACKEND_DUMMY_MAJOR;
+ 	*minor = PICOM_BACKEND_DUMMY_MINOR;
+ }
+--- a/src/backend/xrender/xrender.c
++++ b/src/backend/xrender/xrender.c
+@@ -1080,7 +1080,7 @@
+ #define PICOM_BACKEND_XRENDER_MAJOR (0UL)
+ #define PICOM_BACKEND_XRENDER_MINOR (1UL)
+ 
+-static void xrender_version(struct backend_base * /*base*/, uint64_t *major, uint64_t *minor) {
++static void xrender_version(struct backend_base *unused_base attr_unused, uint64_t *major, uint64_t *minor) {
+ 	*major = PICOM_BACKEND_XRENDER_MAJOR;
+ 	*minor = PICOM_BACKEND_XRENDER_MINOR;
+ }
+--- a/src/backend/gl/egl.c
++++ b/src/backend/gl/egl.c
+@@ -347,7 +347,7 @@
+ #define PICOM_BACKEND_EGL_MAJOR (0UL)
+ #define PICOM_BACKEND_EGL_MINOR (1UL)
+ 
+-static void egl_version(struct backend_base * /*base*/, uint64_t *major, uint64_t *minor) {
++static void egl_version(struct backend_base *unused_base attr_unused, uint64_t *major, uint64_t *minor) {
+ 	*major = PICOM_BACKEND_EGL_MAJOR;
+ 	*minor = PICOM_BACKEND_EGL_MINOR;
+ }
+--- a/src/backend/gl/glx.c
++++ b/src/backend/gl/glx.c
+@@ -511,7 +511,7 @@
+ #define PICOM_BACKEND_GLX_MAJOR (0UL)
+ #define PICOM_BACKEND_GLX_MINOR (1UL)
+ 
+-static void glx_version(struct backend_base * /*base*/, uint64_t *major, uint64_t *minor) {
++static void glx_version(struct backend_base *unused_base attr_unused, uint64_t *major, uint64_t *minor) {
+ 	*major = PICOM_BACKEND_GLX_MAJOR;
+ 	*minor = PICOM_BACKEND_GLX_MINOR;
+ }
+--- a/src/wm/win.c
++++ b/src/wm/win.c
+@@ -1246,7 +1246,7 @@
+ #ifdef CONFIG_OPENGL
+ void free_win_res_glx(session_t *ps, struct win *w);
+ #else
+-static inline void free_win_res_glx(session_t * /*ps*/, struct win * /*w*/) {
++static inline void free_win_res_glx(session_t *unused_ps attr_unused, struct win *unused_w attr_unused) {
+ }
+ #endif
+ 
+@@ -2088,7 +2088,7 @@
+ 	xcb_window_t wid;
+ };
+ 
+-static void win_handle_get_geometry_reply(struct x_connection * /*c*/,
++static void win_handle_get_geometry_reply(struct x_connection *unused_c attr_unused,
+                                           struct x_async_request_base *req_base,
+                                           const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto req = (struct win_get_geometry_request *)req_base;
+--- a/src/wm/wm.c
++++ b/src/wm/wm.c
+@@ -587,7 +587,7 @@
+ 	}
+ }
+ 
+-static void wm_handle_get_wm_state_reply(struct x_connection * /*c*/,
++static void wm_handle_get_wm_state_reply(struct x_connection *unused_c attr_unused,
+                                          struct x_async_request_base *base,
+                                          const xcb_raw_generic_event_t *reply_or_error) {
+ 	auto req = (struct wm_get_property_request *)base;
+@@ -780,6 +780,6 @@
+ 	auto node = wm_tree_new_window(&wm->tree, wid);
+ 	return (struct wm_ref *)&node->siblings;
+ }
+-void wm_free_mock_window(struct wm * /*wm*/, struct wm_ref *cursor) {
++void wm_free_mock_window(struct wm *unused_wm attr_unused, struct wm_ref *cursor) {
+ 	free(to_tree_node_mut(cursor));
+ }
+--- a/src/transition/curve.c
++++ b/src/transition/curve.c
+@@ -15,7 +15,7 @@
+ 	return progress;
+ }
+ 
+-static char *curve_linear_to_c(const struct curve * /*this*/) {
++static char *curve_linear_to_c(const struct curve *unused_this attr_unused) {
+ 	return strdup("{.type = CURVE_LINEAR},");
+ }
+ 
+--- a/src/transition/script.c
++++ b/src/transition/script.c
+@@ -687,7 +687,7 @@
+ 	return true;
+ }
+ 
+-static void instruction_deinit(struct instruction * /*instr*/) {
++static void instruction_deinit(struct instruction *unused_instr attr_unused) {
+ }
+ 
+ static void fragment_free(struct fragment *frag) {
+@@ -901,7 +901,7 @@
+ 			       sizeof(struct instruction[i->ninstrs]));
+ 		}
+ 
+-		auto ninstrs = i->ninstrs;
++		unsigned ninstrs = i->ninstrs;
+ 		if (i->once_next) {
+ 			script->instrs[i->addr + ninstrs].type = INST_BRANCH_ONCE;
+ 			script->instrs[i->addr + ninstrs].rel =
+--- a/src/config.c
++++ b/src/config.c
+@@ -622,7 +622,7 @@
+ 	*end = endptr + 1;
+ 	return shader_source;
+ }
+-void *parse_window_shader_prefix_with_cwd(const char *src, const char **end, void *) {
++void *parse_window_shader_prefix_with_cwd(const char *src, const char **end, void *unused attr_unused) {
+ 	scoped_charp cwd = getcwd(NULL, 0);
+ 	return parse_window_shader_prefix(src, end, cwd);
+ }
+--- a/src/backend/gl/gl_common.h
++++ b/src/backend/gl/gl_common.h
+@@ -300,8 +300,8 @@
+ 	return false;
+ }
+ 
+-static const GLuint vert_coord_loc = 0;
+-static const GLuint vert_in_texcoord_loc = 1;
++#define vert_coord_loc ((GLuint)0)
++#define vert_in_texcoord_loc ((GLuint)1)
+ 
+ // Add one level of indirection so macros in VA_ARGS can be expanded.
+ #define GLSL_(version, ...)                                                              \
+--- a/src/backend/gl/gl_common.c
++++ b/src/backend/gl/gl_common.c
+@@ -556,7 +556,7 @@
+ 	if (args->max_brightness < 1.0) {
+ 		brightness = gl_average_texture_color(gd, img);
+ 	}
+-	auto border_width = args->border_width;
++	int border_width = args->border_width;
+ 	if (border_width > args->corner_radius) {
+ 		border_width = 0;
+ 	}
+--- a/src/renderer/layout.c
++++ b/src/renderer/layout.c
+@@ -254,8 +254,8 @@
+ 
+ void layout_manager_collect_window_damage(const struct layout_manager *lm, unsigned index,
+                                           unsigned buffer_age, region_t *damage) {
+-	auto curr = lm->current;
+-	auto layer = &lm->layouts[curr].layers[index];
++	unsigned curr = lm->current;
++	const struct layer *layer = &lm->layouts[curr].layers[index];
+ 	for (unsigned i = 0; i < buffer_age; i++) {
+ 		pixman_region32_union(damage, damage, &layer->damaged);
+ 		curr = (curr + lm->max_buffer_age - 1) % lm->max_buffer_age;

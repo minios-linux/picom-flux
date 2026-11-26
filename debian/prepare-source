@@ -1,0 +1,30 @@
+#!/bin/sh
+# Prepare both pinned original source components outside the working tree.
+set -eu
+[ "$#" -eq 1 ] || { echo "Usage: $0 NEW-SOURCE-DIRECTORY" >&2; exit 2; }
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+dest=$(realpath -m -- "$1")
+case "$dest/" in "$repo/"*) echo 'Use a build directory outside the checkout' >&2; exit 2;; esac
+[ ! -e "$dest" ] || { echo "Destination already exists: $dest" >&2; exit 2; }
+parent=$(dirname -- "$dest")
+mkdir -p -- "$parent"
+fetch()
+{
+    archive=$1; hash=$2; url=$3
+    if [ ! -f "$parent/$archive" ]; then
+        tmp=$(mktemp "$parent/.picom-orig.XXXXXX")
+        trap 'rm -f -- "$tmp"' EXIT HUP INT TERM
+        curl --fail --location --silent --show-error --max-time 120 "$url" -o "$tmp"
+        printf '%s  %s\n' "$hash" "$tmp" | sha256sum -c -
+        mv -- "$tmp" "$parent/$archive"
+        trap - EXIT HUP INT TERM
+    fi
+    printf '%s  %s\n' "$hash" "$parent/$archive" | sha256sum -c -
+}
+fetch picom-flux_12.5.orig.tar.gz 627fa5d7c590df3ba8d2c41eb35d3859f7826bd28fa49e92a0e04fb60ed77904 https://deb.debian.org/debian/pool/main/p/picom/picom_12.5.orig.tar.gz
+fetch picom-flux_12.5.orig-libconfig.tar.gz 3b48fa17b0467c7699d2fa09e591a948e4d2eb79cdd0fd5ef75ab4312a8bb035 https://codeload.github.com/hyperrealm/libconfig/tar.gz/f9404f60a435aa06321f4ccd8357364dcb216d46
+mkdir -p -- "$dest/libconfig"
+tar -xzf "$parent/picom-flux_12.5.orig.tar.gz" --strip-components=1 -C "$dest"
+tar -xzf "$parent/picom-flux_12.5.orig-libconfig.tar.gz" --strip-components=1 -C "$dest/libconfig"
+cp -a -- "$repo/debian" "$dest/debian"
+printf 'Prepared %s\n' "$dest"

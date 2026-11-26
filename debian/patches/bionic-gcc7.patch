@@ -1,0 +1,24 @@
+Description: Use a C11 constant expression and mutable parser result on GCC 7
+Author: crims0n <crims0n@minios.dev>
+Forwarded: no
+
+--- a/src/c2.c
++++ b/src/c2.c
+@@ -204,7 +204,7 @@
+ #endif
+ };
+ 
+-static const unsigned int C2_L_INVALID_TARGET_ID = UINT_MAX;
++#define C2_L_INVALID_TARGET_ID UINT_MAX
+ /// Initializer for c2_l_t.
+ static const c2_condition_node_leaf C2_LEAF_NODE_INIT = {
+     .op = C2_L_OEXISTS,
+@@ -359,7 +359,7 @@
+ 	}
+ 
+ 	// Parse the pattern
+-	auto result = C2_NODE_PTR_INIT;
++	c2_condition_node_ptr result = C2_NODE_PTR_INIT;
+ 	int offset = -1;
+ 
+ 	if (strlen(pattern) >= 2 && ':' == pattern[1]) {

@@ -1,0 +1,57 @@
+Source: picom-flux
+Section: x11
+Priority: optional
+Maintainer: crims0n <crims0n@minios.dev>
+XSBC-Original-Maintainer: Nikos Tsipinakis <nikos@tsipinakis.com>
+Uploaders: Mohammed Bilal <rmb@debian.org>
+Build-Depends: debhelper (>= 11),
+	pkg-config,
+	meson (>= 0.45),
+	ninja-build,
+	asciidoctor,
+	docbook-xml,
+	docbook-xsl,
+	libxcb1-dev,
+	libxcb-damage0-dev,
+	libxcb-xfixes0-dev,
+	libxcb-shape0-dev,
+	libxcb-render-util0-dev,
+	libxcb-render0-dev,
+	libxcb-randr0-dev,
+	libxcb-composite0-dev,
+	libxcb-image0-dev,
+	libxcb-present-dev,
+	libxcb-sync-dev,
+	libxcb-xinerama0-dev,
+	libxcb-glx0-dev,
+	libxcb-util-dev,
+	libpixman-1-dev,
+	libdbus-1-dev,
+	libgl1-mesa-dev,
+	libegl1-mesa-dev,
+	libepoxy-dev,
+	libpcre2-dev,
+	libevdev-dev,
+	uthash-dev,
+	libev-dev,
+	libx11-xcb-dev,
+Standards-Version: 4.7.0
+Homepage: https://github.com/yshui/picom
+Vcs-Git: https://github.com/minios-linux/picom-flux.git
+Vcs-Browser: https://github.com/minios-linux/picom-flux
+Rules-Requires-Root: no
+
+Package: picom-flux
+Architecture: any
+Provides: picom (= ${binary:Version}), compton (= ${binary:Version})
+Conflicts: picom, compton
+Replaces: picom, compton
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: lightweight compositor for X11
+ picom is a compositor for X11, based on xcompmgr. In addition to shadows,
+ fading and translucency, picom implements window frame opacity control,
+ inactive window transparency, and shadows on argb windows.
+ .
+ MiniOS Flux adaptation with XRender window outlines and upper-corner
+ rounding. Both XRender and OpenGL backends are available.
+ Includes the Compton compatibility command names.

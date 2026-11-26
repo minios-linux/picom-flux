@@ -1,0 +1,98 @@
+picom-flux (12.5-1minios1) unstable; urgency=medium
+
+  * Package Picom 12.5 for MiniOS Flux using Debian 12.5-1 packaging.
+  * Adopt Tomas M's upper-corner and window-outline XRender patches.
+  * Build with Bionic's Meson, GCC and system libraries, using upstream's
+    pinned libconfig fallback as an offline static source component.
+  * Backport C11-compatible definitions and runtime GL extension resolution
+    for GCC 7 and libepoxy 1.4.3.
+  * Preserve both XRender and OpenGL and enable upstream unit tests.
+  * Replace picom and compton, retaining their executable names. Accept the
+    retired --sw-opti switch as a warning; leave compositor startup to the
+    desktop session rather than installing a global XDG autostart entry.
+
+ -- crims0n <crims0n@minios.dev>  Thu, 26 Nov 2026 02:18:24 +0300
+
+picom (12.5-1) unstable; urgency=medium
+
+  [ Mohammed Bilal ]
+  * d/rules: add explicit link against atomic on some 32 bit archs
+  * New upstream version 12.5 (Closes: #1085336)
+  * d/control:
+    - Add myself as uploader.
+    - replace pkg-config with pkgconf
+    - replace asciidoc with asciidoctor
+    - remove libxext-dev,libxcb-dpms0-dev (no longer needed)
+    - update min version of libconfig-dev
+    - Bump Standards-Version to 4.7.0 (no changes needed)
+  * d/salsa-ci.yml: enable salsa-ci
+ -- Mohammed Bilal <rmb@debian.org>  Sun, 26 Jan 2025 17:14:42 +0000
+
+picom (11.2-0.1) unstable; urgency=medium
+
+  * NMU with permission from maintainer.
+  * New upstream version. Closes: #1049345, #1053228, #1081020.
+
+ -- Vincent Bernat <bernat@debian.org>  Sun, 08 Sep 2024 18:47:46 +0200
+
+picom (10.2-3) unstable; urgency=medium
+
+  * Fix crash when there are no windows present (Closes: #1059820)
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Tue, 02 Jan 2024 20:01:49 +0100
+
+picom (10.2-2) unstable; urgency=medium
+
+  * Remove deprecated pcre3 (Closes: #1058817)
+  * Fix infinite loop with GNOME (Closes: #1040988)
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Tue, 26 Dec 2023 16:52:00 +0100
+
+picom (10.2-1) unstable; urgency=medium
+
+  * Fix watchfile
+  * New upstream version 10.2
+  * Bump standards to 4.6.2
+  * Remove spelling patch
+  * Replace obsolete dependency libgl1-mesa-dev
+  * Add libegl-dev dependency
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Sun, 19 Mar 2023 14:41:59 +0100
+
+picom (9.1-1) unstable; urgency=medium
+
+  * New upstream version 9.1
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Sun, 19 Mar 2023 14:41:32 +0100
+
+picom (9-1) unstable; urgency=medium
+
+  * New upstream version 9
+  * Replace patch to drop compton with rules flag
+  * Refresh patches
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Sun, 06 Feb 2022 19:01:39 +0100
+
+picom (8.2-1) unstable; urgency=medium
+
+  [ Debian Janitor ]
+  * debian/copyright: use spaces rather than tabs to start continuation lines.
+  * Set upstream metadata fields: Bug-Database, Bug-Submit, Repository,
+    Repository-Browse.
+
+  [ Nikos Tsipinakis ]
+  * New upstream version 8.2
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Sat, 14 Nov 2020 18:40:47 +0200
+
+picom (8.1-1) unstable; urgency=medium
+
+  * New upstream version 8.1
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Thu, 24 Sep 2020 13:09:29 +0300
+
+picom (8-1) unstable; urgency=medium
+
+  * Initial release (Closes: #961432)
+
+ -- Nikos Tsipinakis <nikos@tsipinakis.com>  Sat, 30 May 2020 11:54:54 +0200
