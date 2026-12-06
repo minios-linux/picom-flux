@@ -1,0 +1,20 @@
+Description: Link xcb-util helpers without requiring a distribution-specific SONAME
+ Buster ships libxcb-util.so.0 while Bionic ships libxcb-util.so.1.
+ Both development packages provide the static archive.
+Forwarded: no
+
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -47,10 +47,11 @@
+ 	'x11-xcb',
+ 	'xcb-image',
+ 	'xcb-renderutil',
+-	'xcb-util',
+ 	'threads',
+ ]
+ 
++base_deps += [declare_dependency(link_args: ['-l:libxcb-util.a'])]
++
+ foreach i : required_packages
+ 	base_deps += [dependency(i, required: true)]
+ endforeach
